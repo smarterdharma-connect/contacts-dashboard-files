@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Contacts Dashboard</title>
+<meta name="claude:search" content="Contacts Dashboard for email campaigns. State tiles with contact and CXO counts, role groups (CXO, architects, design heads, developers, consultants, engineers), a filterable and editable contact table, import lists with timestamps and delete by list, filtered CSV export, and email and password sign in and sign up.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#16202e;--mut:#667386;--line:#e2e7ef;--acc:#4f46e5;--acc2:#eceafd;--warn:#c2410c;--side:#111a2e;--sideink:#c9d3e6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--tl:92%;--ts:70%}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1320;--card:#161f31;--ink:#e8edf6;--mut:#93a1b8;--line:#26324a;--acc:#8b86ff;--acc2:#262a52;--warn:#fb923c;--side:#0a0f1c;color-scheme:dark;--tl:22%;--ts:45%}}
+:root[data-theme="dark"]{--bg:#0d1320;--card:#161f31;--ink:#e8edf6;--mut:#93a1b8;--line:#26324a;--acc:#8b86ff;--acc2:#262a52;--warn:#fb923c;--side:#0a0f1c;color-scheme:dark;--tl:22%;--ts:45%}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,select,input{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+.side{background:var(--side);padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.logo{color:#fff;font-weight:700;font-size:17px;padding:4px 10px 16px}.logo span{color:#a5b4fc}
+.nb{background:none;border:0;color:var(--sideink);text-align:left;padding:10px 12px;border-radius:9px;cursor:pointer;display:flex;gap:10px;transition:.15s}
+.nb:hover{background:rgba(255,255,255,.1);color:#fff;transform:translateX(3px)}
+.nb.on{background:var(--acc);color:#fff}
+.sp{flex:1}
+.main{padding:18px 22px 48px;min-width:0}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.top h1{font-size:22px;margin:0;flex:1}.top small{color:var(--mut)}
+.btn{border:1px solid var(--acc);background:var(--acc2);color:var(--acc);font-weight:600;padding:9px 16px;border-radius:10px;cursor:pointer;transition:.15s}
+.btn:hover{background:var(--acc);color:#fff;box-shadow:0 4px 14px rgba(79,70,229,.3);transform:translateY(-1px)}
+.btn.pri{background:linear-gradient(135deg,var(--acc),#7c3aed);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(79,70,229,.35)}.btn.pri:hover{filter:brightness(1.12)}.btn.sm{padding:4px 10px;font-size:13px}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}.btn:disabled:hover{background:var(--acc2);color:var(--acc)}.btn.del:disabled:hover{background:transparent;color:var(--warn)}.btn.del{border-color:var(--warn);background:transparent;color:var(--warn)}.btn.del:hover{background:var(--warn);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:17px;margin:20px 0 10px}.card h2{margin-top:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{border-radius:14px;padding:14px 16px;background:linear-gradient(135deg,var(--acc),#7c3aed);color:#fff}
+.stat b{display:block;font-size:28px;line-height:1.1}.stat span{font-size:13px;opacity:.9}
+.stat.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}.stat.alt span{color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.tile{border:1px solid hsl(var(--h) 50% 70%);background:hsl(var(--h) var(--ts) var(--tl));border-radius:16px;padding:14px;cursor:pointer;text-align:left;aspect-ratio:1/.85;display:flex;flex-direction:column;justify-content:space-between;transition:.18s}
+.tile:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.tile .n{font-weight:700;font-size:16px}.tile .c{font-size:32px;font-weight:800;line-height:1}.tile .c small{display:block;font-size:12px;font-weight:500;color:var(--mut)}
+.chip{display:inline-block;background:var(--card);border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700;color:var(--acc);align-self:flex-start}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;transition:.15s}.cat:hover{border-color:var(--acc);box-shadow:0 4px 14px rgba(79,70,229,.15)}
+.cat b{font-size:24px;display:block}.cat span{color:var(--mut);font-size:13px}
+.bar{height:8px;background:var(--acc2);border-radius:6px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--acc)}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
+label{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}
+select,input[type=text],input[type=password],input[type=email]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+input:focus,select:focus{outline:2px solid var(--acc);outline-offset:0}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--mut);font-weight:600;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tbody tr:hover{background:var(--acc2)}
+.scroll{overflow-x:auto}
+.hero{background:linear-gradient(135deg,#4f46e5,#7c3aed 60%,#db2777);color:#fff;border-radius:20px;padding:22px;margin-bottom:18px;box-shadow:0 10px 30px rgba(79,70,229,.3)}
+.hero h2{margin:0;font-size:24px}.hero p{margin:2px 0 14px;opacity:.9}
+.hero .stat,.hero .stat.alt{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);color:#fff}.hero .stat.alt span{color:#fff}
+.herosearch{background:rgba(255,255,255,.96)!important;color:#16202e!important;margin-bottom:14px;border:0!important;padding:12px 14px!important;border-radius:12px!important}
+details.card summary{cursor:pointer;font-weight:600}details.card[open] summary{margin-bottom:12px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0}
+.big div{border-radius:16px;padding:18px;background:linear-gradient(135deg,var(--acc),#7c3aed);color:#fff}.big b{display:block;font-size:34px;line-height:1.1}.big span{font-size:14px;opacity:.92}
+.kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}.kv:last-child{border:0}
+.pop{position:relative;display:inline-flex;align-items:center;gap:8px;background:var(--acc);color:#fff;padding:7px 12px;border-radius:12px;font-size:14px;font-weight:600;margin-left:14px;vertical-align:middle;animation:bob 1.6s ease-in-out infinite;box-shadow:0 6px 16px rgba(79,70,229,.35)}
+.pop::before{content:"";position:absolute;left:-6px;top:50%;margin-top:-6px;border:6px solid transparent;border-right-color:var(--acc);border-left:0}
+.pop .pc{background:rgba(255,255,255,.25);border:0;color:#fff;border-radius:50%;width:20px;height:20px;line-height:18px;padding:0;cursor:pointer}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(79,70,229,.55)}50%{box-shadow:0 0 0 12px rgba(79,70,229,0)}}
+.nudge .tile:first-child{animation:pulse 1.8s infinite}.note{color:var(--mut);font-size:13px}.warn{color:var(--warn)}.ok{color:var(--acc)}
+.empty{text-align:center;padding:36px 10px;color:var(--mut)}
+.auth{max-width:380px;margin:9vh auto;padding:0 16px}.auth .tabs{display:flex;gap:6px;margin-bottom:14px}
+.tag{background:var(--acc2);color:var(--acc);border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600;white-space:nowrap}
+@media(max-width:760px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap}.logo{width:100%;padding-bottom:6px}.sp{display:none}}
+</style></head>
+<body><div id="root"></div>
+<script>
+window.OWNER_EMAIL="chiragrajbr@gmail.com";
+window.FB_CONFIG={apiKey:"AIzaSyAmekqEZtqA1FshA8GsdWVGfTNv5R80Blo",authDomain:"contacts-dashboard-61737.firebaseapp.com",projectId:"contacts-dashboard-61737",appId:"1:943477940064:web:7651e3ca18213dda608805"};
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+let CATS=["Company Leadership","Design & Architecture","Projects & Development","Engineering & Technical","Sustainability & Green Buildings","ESG","Digital Design & Technology","MEP & Building Services","Procurement & Commercial","Operations","Other"];
+const LABEL=new Proxy({},{get:(_,k)=>k});
+const PERSONAS_DEFAULT=[
+{name:"Company Leadership",titles:["Founder","Co-founder","Owner","Partner","Managing Partner","Chairman","MD","Joint MD","Executive Director","CEO","Managing Director","President","Proprietor"]},
+{name:"Design & Architecture",titles:["Chief Design Officer","Design Director","Head of Design","Head of Architecture","Principal Architect","Chief Architect","Design Manager"]},
+{name:"Projects & Development",titles:["Chief Development Officer","Projects Director","Head of Projects","Head of Development","Project Director","Development Manager"]},
+{name:"Engineering & Technical",titles:["CTO","Technical Director","Head of Engineering","Head of Technical Services","Chief Engineer","Engineering Manager"]},
+{name:"Sustainability & Green Buildings",titles:["Chief Sustainability Officer","Sustainability Director","Head of Sustainability","Sustainability Manager","Green Building Lead","Building Performance Lead"]},
+{name:"ESG",titles:["Head of ESG","ESG Director","ESG Manager","ESG and Sustainability Lead","Responsible Business Head"]},
+{name:"Digital Design & Technology",titles:["Head of BIM","BIM Manager","Digital Design Head","Design Technology Lead","Digital Transformation Head","Innovation Head"]},
+{name:"MEP & Building Services",titles:["MEP Director","Head of MEP","MEP Manager","Building Services Head"]},
+{name:"Procurement & Commercial",titles:["Chief Procurement Officer","Procurement Head","Purchase Head","Contracts Head","Commercial Director","Vendor Development Head"]},
+{name:"Operations",titles:["COO","Operations Director","Head of Operations","Business Unit Head","Regional Head"]}];
+let SEEN=new Set(),DUP=0,DL=new Set();
+let PERS=JSON.parse(JSON.stringify(PERSONAS_DEFAULT)),PRE=[];
+function compilePers(){CATS=PERS.map(p=>p.name).concat("Other");PRE=PERS.map(p=>({n:p.name,r:p.titles.map(t=>t.trim().toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)).filter(a=>a.length).map(a=>new RegExp("(^|[^a-z0-9])"+a.join("[^a-z0-9]+")+"($|[^a-z0-9])"))}))}
+compilePers();
+const COLS=["Name","Email","Phone","Designation","Company","City","State","Role"];
+const CITY_STATE={bengaluru:"Karnataka",bangalore:"Karnataka",mysuru:"Karnataka",mysore:"Karnataka",mangaluru:"Karnataka",mumbai:"Maharashtra",pune:"Maharashtra",nagpur:"Maharashtra",thane:"Maharashtra",delhi:"Delhi","new delhi":"Delhi",gurgaon:"Haryana",gurugram:"Haryana",noida:"Uttar Pradesh",lucknow:"Uttar Pradesh",chennai:"Tamil Nadu",coimbatore:"Tamil Nadu",hyderabad:"Telangana",kochi:"Kerala",trivandrum:"Kerala",ahmedabad:"Gujarat",surat:"Gujarat",jaipur:"Rajasthan",kolkata:"West Bengal",indore:"Madhya Pradesh",bhopal:"Madhya Pradesh",visakhapatnam:"Andhra Pradesh",vijayawada:"Andhra Pradesh",goa:"Goa",chandigarh:"Chandigarh"};
+const FIELD={name:/^(full ?name|name|contact name|contact person|person)$/,first:/^first ?name$/,last:/^(last|sur) ?name$/,email:/e-?mail/,phone:/phone|mobile|contact ?(no|number)|tel/,title:/title|designation|role|position|job/,company:/company|organi[sz]ation|firm|account|business/,city:/city|town|location/,state:/state|province|region/,cat:/categor|segment|type/};
+// row: 0 name,1 email,2 phone,3 title,4 company,5 city,6 state,7 role,8 uid,9 manual,10 listId (memory only)
+let ALL=[],LIST={},CS=[],LS=[],US=[],db=null,isOwner=false,ready=false,me=null,P=null;
+const S={sel:new Set(),v:"home",state:"",f:{q:"",city:"",cat:"",company:"",list:"",page:0},ex:{state:"",city:"",cat:"",list:"",email:false},edit:null,msg:"",busy:false,last:null,mode:"in",aerr:""};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tc=s=>s.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+const fmt=t=>t?new Date(t).toLocaleString([], {dateStyle:"medium",timeStyle:"short"}):"—";
+async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+
+function isCXO(r){return r[7]==="Company Leadership"||/\b(ceo|cto|coo|cfo|cdo|cso|chief)\b|managing director|\bmd\b/i.test(r[3]||"")}
+function classify(t){const s=(t||"").toLowerCase();for(const p of PRE)if(p.r.some(r=>r.test(s)))return p.n;const x=classifyRx(t);return CATS.includes(x)?x:"Other"}
+function classifyRx(t){t=(t||"").toLowerCase();
+ if(/founder|owner|partner|chairman|chairperson|managing director|\bmd\b|joint md|executive director|\bceo\b|proprietor|president/.test(t))return"Company Leadership";
+ if(/\besg\b|responsible business/.test(t))return"ESG";
+ if(/sustainab|green building|building performance|\bcso\b/.test(t))return"Sustainability & Green Buildings";
+ if(/\bbim\b|digital|design technology|innovation/.test(t))return"Digital Design & Technology";
+ if(/\bmep\b|building services|hvac|plumbing|electrical/.test(t))return"MEP & Building Services";
+ if(/procure|purchas|contracts?\b|commercial|vendor/.test(t))return"Procurement & Commercial";
+ if(/architect|design|interior/.test(t))return"Design & Architecture";
+ if(/\bcto\b|technical|engineer/.test(t))return"Engineering & Technical";
+ if(/project|development|developer/.test(t))return"Projects & Development";
+ if(/\bcoo\b|operation|business unit|regional head/.test(t))return"Operations";
+ if(/\bdirector\b/.test(t))return"Company Leadership";
+ return"Other"}
+function classifyOld(t,c){t=(t||"").toLowerCase();
+ if(/(head|lead|principal|senior|sr\.?|chief|vp).{0,20}(design|architect)|design (head|lead|director)/.test(t))return"Design Head";
+ if(/architect|designer|interior/.test(t))return"Architect";
+ if(/consult/.test(t))return"Consultant";
+ if(/\b(ceo|cfo|coo|cto|cmo|cio|chief|founder|co-founder|managing director|md|chairman|chairperson|president|partner|proprietor|owner|director)\b/.test(t))return"CXO";
+ if(/engineer|mep|hvac|project|plumb|electrical|site/.test(t))return"Engineer";
+ if(/develop|builder|promoter|realt/.test(t)||/develop|builders|constructions|properties|infra|realty/i.test(c||""))return"Developer";
+ return"Other"}
+
+const STATES=["Andhra Pradesh","Assam","Bihar","Chandigarh","Chhattisgarh","Delhi","Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Odisha","Punjab","Rajasthan","Tamil Nadu","Telangana","Uttar Pradesh","Uttarakhand","West Bengal"];
+["mumbai","navi mumbai","thane","pune","nagpur","nashik","pimpri-chinchwad","pimpri chinchwad","kalyan","baramati","aurangabad","chhatrapati sambhajinagar","kolhapur","solapur","panvel","vasai","virar","shirur","lonavala","bhiwandi","mira road","satara","sangli","ahmednagar","amravati"].forEach(c=>CITY_STATE[c]="Maharashtra");
+function geo(city,state){let parts=(city||"").split(",").map(x=>x.trim()).filter(Boolean),st=state?tc(state):"";const isSt=p=>STATES.some(s=>s.toLowerCase()===p.toLowerCase());
+ const i=parts.findIndex(isSt);if(i>=0&&!st)st=STATES.find(s=>s.toLowerCase()===parts[i].toLowerCase());
+ parts=parts.filter(p=>p.toLowerCase()!=="india"&&!isSt(p));
+ let c=parts.length>1?parts[parts.length-1]:(parts[0]||"");c=c.replace(/ metropolitan region/i,"");c=c?tc(c):"";
+ if(!st||st==="Unknown")st=CITY_STATE[c.toLowerCase()]||st||"Unknown";return[c,st]}
+function toRecs(a){
+ const h=(a[0]||[]).map(x=>String(x).trim().toLowerCase()),idx={},recs=[],skip=[];
+ for(const k in FIELD){const i=h.findIndex((x,j)=>FIELD[k].test(x)&&!Object.values(idx).includes(j));if(i>=0)idx[k]=i}
+ const seen=new Set(ALL.map(r=>r[1]).filter(Boolean));
+ for(const r of a.slice(1)){
+  const g=k=>idx[k]>=0?String(r[idx[k]]??"").trim():"";
+  const name=g("name")||[g("first"),g("last")].filter(Boolean).join(" "),email=g("email").toLowerCase(),company=g("company");
+  if(!name&&!email&&!company){skip.push(["","","","Empty row"]);continue}
+  if(email&&seen.has(email)){skip.push([name,email,company,"Duplicate email (in file or already in database)"]);continue}
+  if(email)seen.add(email);
+  const city=g("city"),title=g("title");
+  const [city2,state]=geo(city,g("state"));
+  const c0=CATS.find(x=>x.toLowerCase()===g("cat").toLowerCase());
+  recs.push([name,email,g("phone"),title,company,city2,state,c0||classify(title,company),Math.random().toString(36).slice(2,9),c0?1:0]);
+ }
+ return{recs,skip,total:Math.max(a.length-1,0)}}
+function fromText(t){const wb=XLSX.read(t,{type:"string"});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:""})}
+async function readFile(f){const n=f.name.toLowerCase();
+ if(/\.(xlsx|xls|ods)$/.test(n)){const wb=XLSX.read(await f.arrayBuffer());return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:""})}
+ if(/\.(csv|tsv|txt)$/.test(n))return fromText(await f.text());
+ throw new Error("This file type can’t be read here yet. Save it as CSV or Excel first.")}
+
+// ---------- data ----------
+function rebuild(){
+ ALL=[];LIST={};SEEN=new Set();DUP=0;DL=new Set();
+ for(const l of LS){const x=l.data();LIST[l.id]={id:l.id,name:x.name||l.id,at:x.at||0,docs:[],n:0,meta:true}}
+ for(const d of CS.slice().sort((a,b)=>a.id<b.id?-1:1)){
+  const x=d.data(),id=x.list||"legacy";
+  const L=LIST[id]||(LIST[id]={id,name:id==="legacy"?"Earlier import":id,at:0,docs:[],n:0});
+  L.docs.push(d.id);
+  for(const r of (x.json?JSON.parse(x.json):(x.rows||[]))){const row=r.slice(0,10);row[8]=row[8]||id+"_"+ALL.length;if(!row[9]||!CATS.includes(row[7]))row[7]=classify(row[3]);row[10]=id;if(!row[6]||row[6]==="Unknown"){const g2=geo(row[5],"");if(g2[1]!=="Unknown"){row[6]=g2[1];row[5]=g2[0]}}const ek=(row[1]||"").toLowerCase();if(ek){if(SEEN.has(ek)){DUP++;DL.add(id);continue}SEEN.add(ek)}ALL.push(row);L.n++}}
+ render()}
+async function refresh(){
+ if(!db)return;S.busy=true;render();
+ try{const[a,b,c]=await Promise.all([db.collection("contacts").get(),db.collection("lists").get(),db.collection("users").get()]);CS=a.docs;LS=b.docs;US=c.docs;S.last=new Date();S.msg="Refreshed: "+ALL.length+" contacts."}
+ catch(e){S.msg="Refresh failed: "+(e.message||e.code)}
+ S.busy=false;rebuild()}
+async function saveList(id){
+ const col=db.collection("contacts"),rows=ALL.filter(r=>r[10]===id).map(r=>r.slice(0,10)),ids=(LIST[id]?.docs||[]).slice(),n=Math.ceil(rows.length/500);
+ for(let i=0;i<n;i++)await col.doc(ids[i]||`${id}_${String(i).padStart(3,"0")}`).set({list:id,json:JSON.stringify(rows.slice(i*500,i*500+500))});
+ for(let i=n;i<ids.length;i++)await col.doc(ids[i]).delete()}
+async function guard(fn){try{await fn()}catch(e){S.msg="Action failed: "+(e.message||e.code||"unknown");render()}}
+async function confirmImport(){
+ if(!P||!db)return;const name=($("lname").value||P.name).trim(),id="l"+Date.now().toString(36);
+ await guard(async()=>{
+  const rows=P.recs.map(r=>{r[10]=id;return r});ALL=ALL.concat(rows);
+  LIST[id]={id,name,at:Date.now(),docs:[],n:rows.length};
+  await saveList(id);await db.collection("lists").doc(id).set({name,at:Date.now(),n:rows.length});
+  S.msg=`Imported ${rows.length} contacts into “${name}”.`;P.done=true;S.v="lists";render()})}
+async function deleteList(id){if(!isOwner)return;
+ await guard(async()=>{const L=LIST[id];for(const d of L.docs)await db.collection("contacts").doc(d).delete();await db.collection("lists").doc(id).delete();
+  ALL=ALL.filter(r=>r[10]!==id);delete LIST[id];S.msg=`Deleted list “${L.name}”.`;render()})}
+
+// ---------- auth (Firebase) ----------
+const OWNER_EMAIL=(window.OWNER_EMAIL||"").toLowerCase();
+let fbAuth=null,UNSUBS=[];
+const claude={use:async n=>n==="downloads"?{save:async({filename,data})=>{const a=document.createElement("a");a.href=URL.createObjectURL(data);a.download=filename;document.body.appendChild(a);a.click();a.remove()}}:null};
+async function uid(e){return String(e||"").trim().toLowerCase()}
+function fail(m){S.aerr=m;S.ok="";render()}
+async function signIn(){
+ const e=($("em").value||"").trim().toLowerCase(),p=$("pw").value||"";
+ if(!e||!p)return fail("Enter your email and password.");
+ try{await fbAuth.signInWithEmailAndPassword(e,p);S.aerr="";
+  try{await db.collection("logins").doc().set({email:e,at:Date.now()})}catch(x){}
+ }catch(x){fail(x.code==="auth/network-request-failed"?"Network problem. Try again.":"Incorrect email or password.")}}
+async function forgot(){const e=($("em").value||"").trim().toLowerCase();if(!e)return fail("Type your email first, then click Forgot password.");
+ try{await fbAuth.sendPasswordResetEmail(e);S.aerr="";S.ok="Password reset email sent to "+e+".";render()}catch(x){fail("Couldn’t send the reset email.")}}
+function signOut(){fbAuth.signOut()}
+function subscribe(){
+ UNSUBS.forEach(f=>f());UNSUBS=[];
+ const err=m=>()=>{ready=true;if(m)S.msg=m;render()};
+ UNSUBS.push(db.collection("lists").onSnapshot(s=>{LS=s.docs;rebuild()},err()));
+ UNSUBS.push(db.doc("settings/companies").onSnapshot(s=>{CP=(s.exists&&s.data().json)?JSON.parse(s.data().json):{};if(!S.editcp&&(S.v==="company"||S.v==="import"||S.sv==="co"))render()},err()));
+ UNSUBS.push(db.doc("settings/personas").onSnapshot(s=>{if(s.exists&&Array.isArray(s.data().list)){PERS=s.data().list;compilePers();rebuild()}},err()));
+ UNSUBS.push(db.collection("users").onSnapshot(s=>{US=s.docs;if(S.v==="team")render()},err()));
+ if(isOwner){UNSUBS.push(db.collection("admin").onSnapshot(s=>{CR=s.docs;if(S.v==="team")render()},err()));UNSUBS.push(db.collection("logins").onSnapshot(s=>{LG=s.docs;if(S.v==="team")render()},err()))}
+ UNSUBS.push(db.collection("contacts").onSnapshot(s=>{CS=s.docs;ready=true;rebuild()},err("No access yet. Ask the owner to add your email.")))}
+
+// ---------- views ----------
+function authView(){return`<div class="auth"><div class="card"><h2>Contacts Dashboard</h2><p class="note">Sign in with the email and password you were given.</p><label>Email</label><input type="email" id="em" autocomplete="username"><div style="height:10px"></div><label>Password</label><input type="password" id="pw" autocomplete="current-password"><div style="height:14px"></div><button class="btn pri" data-auth="1" style="width:100%">Sign in</button><p class="warn">${esc(S.aerr)}</p><p class="ok">${esc(S.ok||"")}</p><button class="btn sm" data-forgot="1">Forgot password?</button></div></div>`}
+function stats(rows){const st={};for(const r of rows){const s=st[r[6]]||(st[r[6]]={n:0,cats:{},cities:{}});s.n++;if(isCXO(r))s.cx=(s.cx||0)+1;s.cats[r[7]]=(s.cats[r[7]]||0)+1;if(r[5])s.cities[r[5]]=(s.cities[r[5]]||0)+1}return st}
+const hue=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return h};
+
+function home(){
+ if(!ready)return`<div class="empty">Loading contacts…</div>`;
+ if(!ALL.length)return`<div class="card empty">No contacts yet.<br>${isOwner?"Open Import to add your first list.":"The owner hasn’t imported a list yet."}</div>`;
+ const st=stats(ALL),names=Object.keys(st).sort((a,b)=>st[b].n-st[a].n);
+ return`${dupBanner()}${unkBanner()}<div class="hero"><h2>Contacts Dashboard</h2><p>Your campaign database at a glance</p><input type="text" id="gs" class="herosearch" placeholder="🔍 Search any contact by name, email, company or title, then press Enter"><div class="stats"><div class="stat"><b>${ALL.length}</b><span>Total contacts</span></div>${coStat(ALL)}<div class="stat"><b>${ALL.filter(isCXO).length}</b><span>CXO level</span></div><div class="stat alt"><b>${names.length}</b><span>States</span></div><div class="stat alt"><b>${Object.keys(LIST).length}</b><span>Lists</span></div></div></div>
+ ${guideCard()}<h2>Choose a state${popHint()}</h2><div class="grid ${popOn()?"nudge":""}">${names.map(n=>`<button class="tile" style="--h:${hue(n)}" data-state="${esc(n)}"><span class="n">${esc(n)}</span><span class="c">${st[n].n}<small>contacts</small></span><span class="chip">${st[n].cx||0} CXO</span></button>`).join("")}</div>`}
+
+function stateView(){if(S.sv==="co")return`<button class="btn sm" data-v="home">← Home</button><h2>${esc(S.state)}</h2>${svTabs()}${compView()}`;return stateView2()}
+function stateView2(){
+ const rows=ALL.filter(r=>r[6]===S.state),s=stats(rows)[S.state];
+ if(!s)return`<div class="empty">No contacts in this state.</div>`;
+ const em=rows.filter(r=>r[1]),pe=em.filter(r=>PERSONAL.test(r[1])).length;
+ const roles=CATS.map(c=>[c,s.cats[c]||0]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),rm=Math.max(...roles.map(x=>x[1]),1);
+ const cities=Object.entries(s.cities).sort((a,b)=>b[1]-a[1]),cm=Math.max(...Object.values(s.cities),1);
+ const ls={};rows.forEach(r=>ls[r[10]]=(ls[r[10]]||0)+1);
+ const co=new Set(rows.map(r=>(r[4]||"").trim().toLowerCase()).filter(Boolean)).size;
+ const bars=(a,m)=>a.map(([n,v])=>`<div style="margin-bottom:10px"><div class="row"><span>${esc(n)}</span><b>${v}</b></div><div class="bar"><i style="width:${v/m*100}%"></i></div></div>`).join("");
+ return`<button class="btn sm" data-v="home">← Home</button><h2>${esc(S.state)}</h2>${svTabs()}
+ <div class="big"><div><b>${s.n}</b><span>Contacts</span></div><div><b>${co}</b><span>Unique companies</span></div><div><b>${s.cx||0}</b><span>CXO level</span></div></div>
+ <p><button class="btn pri" data-see="1">See the contacts →</button> <button class="btn" data-exstate="1">Export contacts</button></p>
+ <div class="card"><h2>Contact details</h2><div class="kv"><span>Mobile numbers</span><b>${rows.filter(r=>r[2]).length}</b></div><div class="kv"><span>Corporate emails</span><b>${em.length-pe}</b></div><div class="kv"><span>Personal emails</span><b>${pe}</b></div><div class="kv"><span>No email</span><b>${rows.length-em.length}</b></div></div>
+ <div class="card"><h2>Job roles</h2>${bars(roles,rm)||'<span class="note">No data.</span>'}</div>
+ <details class="card"><summary>Cities (${cities.length})</summary>${bars(cities,cm)||'<span class="note">No city data.</span>'}</details>
+ <details class="card scroll"><summary>Lists in this state</summary><table><thead><tr><th>List</th><th>Added</th><th>Contacts here</th><th></th></tr></thead><tbody>${Object.entries(ls).map(([id,n])=>`<tr><td>${esc(LIST[id]?.name)}</td><td>${fmt(LIST[id]?.at)}</td><td>${n}</td><td><button class="btn sm del" data-dl="${esc(id)}" ${isOwner?"":'disabled title="Only the owner can delete"'}>Delete list</button></td></tr>`).join("")}</tbody></table><p class="note">Deleting a list removes all of its contacts, in every state.</p></details>`}
+function stateView0(){
+ const rows=ALL.filter(r=>r[6]===S.state),s=stats(rows)[S.state];if(!s)return`<div class="empty">No contacts in this state.</div>`;
+ const cities=Object.entries(s.cities).sort((a,b)=>b[1]-a[1]),mx=Math.max(...Object.values(s.cities),1);
+ const ls={};rows.forEach(r=>ls[r[10]]=(ls[r[10]]||0)+1);
+ return`<button class="btn sm" data-v="home">← Home</button>
+ <h2>${esc(S.state)}</h2>
+ <div class="stats"><div class="stat"><b>${s.n}</b><span>Contacts in ${esc(S.state)}</span></div>${coStat(rows)}<div class="stat"><b>${s.cx||0}</b><span>CXO level</span></div>${stateStats(rows)}</div>
+ ${svTabs()}<p><button class="btn pri" data-see="1">See the contacts</button> <button class="btn" data-exstate="1">Export contacts</button> <button class="btn" data-refresh="1">${S.busy?"Refreshing…":"⟳ Refresh"}</button></p>
+ <h2>Job roles</h2><div class="cats">${CATS.map(c=>`<div class="cat"><b>${s.cats[c]||0}</b><span>${LABEL[c]}</span></div>`).join("")}</div>
+ <h2>Cities</h2><div class="card">${cities.length?cities.map(([c,n])=>`<div style="margin-bottom:10px"><div class="row"><span>${esc(c)}</span><b>${n}</b></div><div class="bar"><i style="width:${n/mx*100}%"></i></div></div>`).join(""):`<span class="note">No city data.</span>`}</div>
+ <h2>Lists in this state</h2><div class="card scroll"><table><thead><tr><th>List</th><th>Added</th><th>Contacts here</th><th></th></tr></thead><tbody>${Object.entries(ls).map(([id,n])=>`<tr><td>${esc(LIST[id]?.name)}</td><td>${fmt(LIST[id]?.at)}</td><td>${n}</td><td><button class="btn sm del" data-dl="${esc(id)}" ${isOwner?"":'disabled title="Only the owner can delete"'}>Delete list</button></td></tr>`).join("")}</tbody></table><p class="note">Only the owner can delete lists. Deleting a list removes all of its contacts, in every state.</p></div>`}
+
+function matches(r){const f=S.f,q=f.q.toLowerCase();
+ return(!S.state||r[6]===S.state)&&(!f.city||r[5]===f.city)&&(!f.cat||r[7]===f.cat)&&(!f.list||r[10]===f.list)&&(!f.company||r[4].toLowerCase().includes(f.company.toLowerCase()))&&(!q||(r[0]+" "+r[1]+" "+r[3]+" "+r[4]).toLowerCase().includes(q))}
+function tbody(){
+ const rows=ALL.filter(matches),pg=S.f.page,sl=rows.slice(pg*50,pg*50+50);
+ return{count:rows.length,html:sl.map(r=>`<tr><td><input type="checkbox" data-sel="${esc(r[8])}" ${S.sel.has(r[8])?"checked":""}></td><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td><td>${esc(r[5])}</td><td><span class="tag">${esc(r[7])}</span></td><td>${esc(r[2])}</td><td style="white-space:nowrap"><button class="btn sm" data-edit="${esc(r[8])}">Edit</button> <button class="btn sm del" data-del="${esc(r[8])}" ${isOwner?"":'disabled title="Only the owner can delete"'}>Delete</button></td></tr>`).join("")||`<tr><td colspan="9" class="empty">No contacts match.</td></tr>`}}
+function contactsView(){
+ const base=ALL.filter(r=>!S.state||r[6]===S.state),cities=[...new Set(base.map(r=>r[5]).filter(Boolean))].sort(),f=S.f,t=tbody();
+ const opt=(a,v,l)=>`<option value="">All</option>`+a.map(x=>`<option value="${esc(x)}" ${x===v?"selected":""}>${esc(l?l(x):x)}</option>`).join("");
+ const ed=S.edit?ALL.find(r=>r[8]===S.edit):null;
+ return`<button class="btn sm" data-back="1">← ${S.state?esc(S.state):"Home"}</button><h2>${S.state?esc(S.state)+" contacts":"All contacts"}</h2>
+ ${ed?`<div class="card"><h2>Edit contact</h2><div class="form">${[["Name",0],["Email",1],["Phone",2],["Designation",3],["Company",4],["City",5],["State",6]].map(([l,i])=>`<div><label>${l}</label><input type="text" id="e${i}" value="${esc(ed[i])}"></div>`).join("")}<div><label>Role</label><select id="e7">${CATS.map(c=>`<option ${c===ed[7]?"selected":""}>${c}</option>`).join("")}</select></div></div><p><button class="btn pri" data-save="1">Save</button> <button class="btn" data-cancel="1">Cancel</button></p></div>`:""}
+ <div class="card"><div class="form"><div><label>Search</label><input type="text" data-q="q" value="${esc(f.q)}" placeholder="Name, email, title, company"></div>
+ <div><label>City</label><select data-f="city">${opt(cities,f.city)}</select></div>
+ <div><label>Job role</label><select data-f="cat">${opt(CATS,f.cat,x=>LABEL[x])}</select></div>
+ <div><label>Company</label><input type="text" data-q="company" value="${esc(f.company)}" placeholder="Contains…"></div>
+ <div><label>List</label><select data-f="list">${opt(Object.keys(LIST),f.list,x=>LIST[x].name)}</select></div></div></div>
+ <div class="card"><b>Move contacts to a state.</b> Tick contacts below, or <button class="btn sm" data-selall="1">select all matching</button> <button class="btn sm" data-selnone="1">clear</button>. Selected: <b id="selc">${S.sel.size}</b><div class="form" style="margin-top:10px"><div><label>Move selected to state</label><input type="text" id="bm_to" value="Maharashtra"></div><div><button class="btn pri" data-bmove="1">Move selected</button></div></div></div>
+ <p class="note"><b id="cnt">${t.count}</b> contacts · showing 50 per page <button class="btn sm" data-pg="-1">‹ Prev</button> <button class="btn sm" data-pg="1">Next ›</button></p>
+ <div class="card scroll"><table><thead><tr><th></th><th>Name</th><th>Email</th><th>Job title</th><th>Company</th><th>City</th><th>Role</th><th>Phone</th><th></th></tr></thead><tbody id="tb">${t.html}</tbody></table></div>`}
+
+function listsView(){
+ const ls=Object.values(LIST).sort((a,b)=>b.at-a.at);
+ return`<p class="note">${esc(S.msg)}</p><div class="card scroll"><h2>Imported lists</h2>${ls.length?`<table><thead><tr><th>List name</th><th>Added</th><th>Contacts</th><th></th></tr></thead><tbody>${ls.map(l=>`<tr><td>${esc(l.name)}</td><td>${fmt(l.at)}</td><td>${l.n}</td><td><button class="btn sm del" data-dl="${esc(l.id)}" ${isOwner?"":'disabled title="Only the owner can delete"'}>Delete list</button></td></tr>`).join("")}</tbody></table>`:`<span class="note">No lists yet.</span>`}<p class="note">Delete an old list here, then import the new one. Last refreshed: ${S.last?S.last.toLocaleTimeString():"live"}.</p></div>${moveCard()}`}
+
+function importView(){
+ 
+ const p=P&&!P.done?`<div class="card"><h2>Preview</h2><label>List name</label><input type="text" id="lname" value="${esc(P.name)}">
+ <p><b>${P.total}</b> rows in file → <b class="ok">${P.recs.length} will be imported</b>, <b class="${P.skip.length?"warn":""}">${P.skip.length} skipped</b>.</p>
+ ${P.skip.length?`<div class="scroll" style="max-height:220px;overflow:auto"><table><thead><tr><th>Name</th><th>Email</th><th>Company</th><th>Reason</th></tr></thead><tbody>${P.skip.slice(0,100).map(s=>`<tr>${s.map(x=>`<td>${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p><button class="btn sm" data-skipcsv="1">Download skipped rows</button></p>`:""}
+ <button class="btn pri" data-confirm="1">Import ${P.recs.length} contacts</button> <button class="btn" data-cancelimp="1">Cancel</button></div>`:"";
+ return`${bookCard()}<div class="card"><h2>Import contacts from a single tab</h2><p class="note">CSV, TSV, TXT or Excel (.xlsx, .xls). First row = headers (Name, Email, Phone, Designation, Company, City, State). For Google Sheets use File → Download → CSV. PDF or Word lists need converting to a sheet first. Each import is saved as its own named list.</p>
+ <input type="file" id="file" accept=".csv,.tsv,.txt,.xlsx,.xls,.ods"><p class="warn">${esc(S.msg)}</p></div>${p}`}
+
+function exportView(){
+ const e=S.ex,states=[...new Set(ALL.map(r=>r[6]))].sort(),cities=[...new Set(ALL.filter(r=>!e.state||r[6]===e.state).map(r=>r[5]).filter(Boolean))].sort();
+ const opt=(a,v,l)=>`<option value="">All</option>`+a.map(x=>`<option value="${esc(x)}" ${x===v?"selected":""}>${esc(l?l(x):x)}</option>`).join("");
+ return`<div class="card"><h2>Export contacts</h2><div class="form"><div><label>State</label><select data-x="state">${opt(states,e.state)}</select></div><div><label>City</label><select data-x="city">${opt(cities,e.city)}</select></div><div><label>Job role</label><select data-x="cat">${opt(CATS,e.cat,x=>LABEL[x])}</select></div><div><label>List</label><select data-x="list">${opt(Object.keys(LIST),e.list,x=>LIST[x].name)}</select></div><div><label style="color:var(--ink);font-size:14px"><input type="checkbox" data-x="email" ${e.email?"checked":""}> Only with email</label></div></div>
+ <p><b>${xf().length}</b> contacts match. <button class="btn pri" data-export="1" ${xf().length?"":"disabled"}>Download CSV</button> <button class="btn" data-xlsx="1">Download Excel</button></p></div>`}
+const xf=()=>ALL.filter(r=>(!S.ex.state||r[6]===S.ex.state)&&(!S.ex.city||r[5]===S.ex.city)&&(!S.ex.cat||r[7]===S.ex.cat)&&(!S.ex.list||r[10]===S.ex.list)&&(!S.ex.email||r[1]));
+
+function teamView(){
+ 
+ return`${isOwner?`<div class="card"><h2>Add a team member</h2><div class="form"><div><label>Email</label><input type="email" id="nu_e" value="${esc(S.nu?.e||"")}"></div><div><label>Temporary password</label><input type="text" id="nu_p" value="${esc(S.nu?.p||"")}"></div><div><button class="btn pri" data-adduser="1">Add member</button></div></div><p class="note">They sign in with this email and password. Send them the website link, their email and this password.</p></div>`:""}${memberCard()}${loginCard()}<div class="card scroll"><h2>Team accounts</h2><table><thead><tr><th>Email</th><th>Signed up</th><th>Temporary password</th><th></th></tr></thead><tbody>${US.map(u=>`<tr><td>${esc(u.data().email)}</td><td>${fmt(u.data().at)}</td><td>${esc(crPw(u.id))}</td><td><button class="btn sm del" data-rm="${esc(u.id)}" ${isOwner?"":'disabled title="Only the owner can remove"'}>Remove</button></td></tr>`).join("")||`<tr><td colspan="4" class="empty">No sign-ups yet.</td></tr>`}</tbody></table><p class="note">Passwords you set when adding a member are shown here for you only. Passwords people choose themselves are never visible. Use Refresh to see new sign-ups.</p></div>`}
+
+const PERSONAL=/@(gmail|googlemail|yahoo|ymail|rocketmail|hotmail|outlook|live|msn|rediffmail|icloud|aol|protonmail|proton|gmx)\./i;
+function stateStats(rows){const ph=rows.filter(r=>r[2]).length,em=rows.filter(r=>r[1]),pe=em.filter(r=>PERSONAL.test(r[1])).length;return`<div class="stat alt"><b>${ph}</b><span>With mobile number</span></div><div class="stat alt"><b>${em.length-pe}</b><span>Corporate emails</span></div><div class="stat alt"><b>${pe}</b><span>Personal emails</span></div><div class="stat alt"><b>${rows.length-em.length}</b><span>No email</span></div>`}
+function svTabs(){return`<div style="display:flex;gap:6px;margin:12px 0"><button class="btn sm ${S.sv==="co"?"":"pri"}" data-sv="ov">Overview</button><button class="btn sm ${S.sv==="co"?"pri":""}" data-sv="co">Companies</button></div>`}
+function compList(){const m={};for(const r of ALL){if(r[6]!==S.state)continue;const k=(r[4]||"").trim().toLowerCase()||"(no company)";const c=m[k]||(m[k]={name:(r[4]||"").trim()||"(No company)",n:0,cxo:0,em:0,ph:0});c.n++;if(isCXO(r))c.cxo++;if(r[1])c.em++;if(r[2])c.ph++}
+ const all=Object.values(m).sort((a,b)=>b.n-a.n),q=(S.cq||"").toLowerCase();return{total:all.filter(c=>c.name!=="(No company)").length,list:q?all.filter(c=>c.name.toLowerCase().includes(q)):all}}
+function compRows(l){return l.map(c=>`<tr><td>${esc(c.name)}</td><td>${c.n}</td><td>${c.cxo}</td><td>${c.em}</td><td>${c.ph}</td><td style="white-space:nowrap"><button class="btn sm pri" data-cp="${esc(c.name)}">${pkey(c.name)?"\u2713 ":""}Company profile</button> <button class="btn sm" data-co="${esc(c.name)}">View contacts</button></td></tr>`).join("")||`<tr><td colspan="6" class="empty">No companies.</td></tr>`}
+function compView(){const c=compList();return`<div class="stats"><div class="stat"><b>${c.total}</b><span>Companies in ${esc(S.state)}</span></div><div class="stat alt"><b>${ALL.filter(r=>r[6]===S.state).length}</b><span>Contacts</span></div></div><div class="card" style="margin-top:12px"><label>Search company</label><input type="text" data-cq="1" value="${esc(S.cq||"")}"></div><div class="card scroll"><table><thead><tr><th>Company</th><th>Contacts</th><th>CXO level</th><th>With email</th><th>With mobile</th><th></th></tr></thead><tbody id="cb">${compRows(c.list)}</tbody></table></div>`}
+function persView(){
+ 
+ return`<p class="note">Each persona groups contacts by job title. Titles are matched in this order, so keep the most important persona first. One title per line. Titles that match no persona fall back to built-in keyword rules, then Other. Saving re-groups every contact.</p>${PERS.map((p,i)=>`<div class="card"><label>Persona name</label><input type="text" data-pn="${i}" value="${esc(p.name)}"><div style="height:8px"></div><label>Job titles (one per line)</label><textarea data-pt="${i}" rows="5" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit">${esc(p.titles.join("\n"))}</textarea><p><button class="btn sm del" data-prm="${i}">Remove persona</button></p></div>`).join("")}<p><button class="btn" data-padd="1">+ Add persona</button> <button class="btn pri" data-psave="1">Save personas</button> <button class="btn" data-preset="1">Reset to defaults</button></p>`}
+const TITLES={home:"Home",lists:"Lists",import:"Import",export:"Export",team:"Team",personas:"Personas",state:"State",contacts:"Contacts",company:"Company profile"};
+const HINTS={home:"Click a state to see its contacts, companies and job roles.",state:"Overview of this state. Open the Companies tab to see who works where.",contacts:"Search, filter and open any contact. Admins can edit contacts; only the owner can delete.",lists:"Every import is saved as a list. Delete an old list before importing its replacement.",import:"Upload a CSV or Excel file. You see a preview before anything is saved.",export:"Choose filters, then download a file or open it in Google Sheets.",team:"People who have signed up.",personas:"The job titles that decide each contact’s persona."};
+function coStat(rows){return`<div class="stat"><b>${new Set(rows.map(r=>(r[4]||"").trim().toLowerCase()).filter(Boolean)).size}</b><span>Unique companies</span></div>`}
+let CP={};
+function ckey(n){return String(n||"").toLowerCase().replace(/[^a-z0-9 ]+/g," ").split(/\s+/).filter(w=>w&&!["pvt","ltd","private","limited","llp","inc","the","and"].includes(w)).join(" ")}
+const PF=[["est","Established"],["age","Company age"],["site","Website"],["res","Residential share"],["com","Commercial share"],["std","Standards followed"],["profit","Profit"],["arr","Annual revenue (ARR)"],["ceo","CEO"],["loc","Primary location"],["hot","Hotspot regions"]];
+const CPF={name:/^((company|developer|builder|organi[sz]ation|firm)( name)?|name)$/,site:/website|url|web ?site|domain|\bsite\b/,est:/establish|founded|since|incorporat/,age:/\bage\b|years|experience|vintage/,res:/resid/,com:/commer/,std:/standard|certif|rating|igbc|leed|rera|quality/,arr:/arr|annual|revenue|turnover|sales/,profit:/profit|pat\b|ebitda|margin/,ceo:/ceo|managing director|\bmd\b|founder|promoter/,loc:/primary|headquarter|\bhq\b|location|address|based/,hot:/hotspot|region|micro|operat|presence/,desc:/descri|about|overview|summary|note/};
+function toProfiles(a){const h=(a[0]||[]).map(x=>String(x).trim().toLowerCase()),idx={};
+ for(const k in CPF){const i=h.findIndex((x,j)=>CPF[k].test(x)&&!Object.values(idx).includes(j));if(i>=0)idx[k]=i}
+ const out={};let n=0;
+ for(const r of a.slice(1)){const g=k=>idx[k]>=0?String(r[idx[k]]??"").trim():"";const name=g("name");if(!name)continue;
+  out[ckey(name)]={name,est:g("est"),age:g("age"),site:g("site"),res:pct(g("res")),com:pct(g("com")),std:g("std"),arr:g("arr"),profit:g("profit"),ceo:g("ceo"),loc:g("loc"),hot:g("hot"),desc:g("desc")};n++}
+ return{out,n,cols:Object.keys(idx)}}
+async function saveCP(){await db.doc("settings/companies").set({json:JSON.stringify(CP),at:Date.now()})}
+let M=null;
+function pkey(name){const k=ckey(name);if(!k)return null;if(CP[k])return k;const kt=k.split(" ");for(const c in CP){if(c.length>=4&&k.length>=4&&(c.includes(k)||k.includes(c)))return c;const ct=c.split(" "),i=kt.filter(w=>ct.includes(w)).length;if(i>=2&&i/new Set([...kt,...ct]).size>=0.6)return c}return null}
+function unkBanner(){const n=ALL.filter(r=>r[6]==="Unknown").length;return n?`<div class="card" style="border-left:4px solid var(--warn)"><b>${n} contacts have no state.</b> <button class="btn sm pri" data-unk="1">Review and move them</button></div>`:""}
+function pct(v){const s=String(v??"").trim();if(!s)return"";const n=parseFloat(s.replace(/[^0-9.]/g,""));if(isNaN(n))return s;const x=(!s.includes("%")&&n>0&&n<=1)?n*100:n;return Math.round(x)+"%"}
+function mergeP(o,n){const r=Object.assign({},o||{});for(const k in n){if(n[k]!==""&&n[k]!=null)r[k]=n[k]}return r}
+function toLeaders(a){const h=(a[0]||[]).map(x=>String(x).trim().toLowerCase());
+ const ci=h.findIndex(x=>/company|organi[sz]ation|firm|developer/.test(x));
+ const pi=h.findIndex((x,j)=>j!==ci&&/name|leader|person/.test(x));
+ const ri=h.findIndex((x,j)=>j!==ci&&j!==pi&&/designation|title|role|position/.test(x));
+ const map={},names={};let n=0;
+ for(const r of a.slice(1)){const c=ci>=0?String(r[ci]??"").trim():"",pn=pi>=0?String(r[pi]??"").trim():"";if(!c||!pn)continue;const k=ckey(c);(map[k]=map[k]||[]).push({n:pn,r:ri>=0?String(r[ri]??"").trim():""});names[k]=c;n++}
+ return{map,names,n}}
+function sheetKind(name,aoa){const n=String(name).toLowerCase(),h=(aoa[0]||[]).join("|").toLowerCase();
+ if(/leader|management|promoter|founder|team/.test(n))return"leadership";
+ if(/contact/.test(n))return"contacts";
+ if(/develop|compan|builder|profile/.test(n))return"developers";
+ if(/e-?mail/.test(h))return"contacts";
+ if(/website|profit|residential|commercial|standard/.test(h))return"developers";
+ if(/designation|role|position|title/.test(h))return"leadership";
+ return"skip"}
+async function readBook(f){const n=f.name.toLowerCase();
+ if(/\.(xlsx|xls|ods)$/.test(n)){const wb=XLSX.read(await f.arrayBuffer());return wb.SheetNames.map(nm=>({name:nm,aoa:XLSX.utils.sheet_to_json(wb.Sheets[nm],{header:1,defval:""})}))}
+ return[{name:f.name.replace(/\.\w+$/,""),aoa:await readFile(f)}]}
+async function importRecs(recs,name){const id="l"+Date.now().toString(36)+Math.random().toString(36).slice(2,4);const rows=recs.map(r=>{r[10]=id;return r});ALL=ALL.concat(rows);LIST[id]={id,name,at:Date.now(),docs:[],n:rows.length};await saveList(id);await db.collection("lists").doc(id).set({name,at:Date.now(),n:rows.length})}
+async function importBook(){
+ const out=[];
+ await guard(async()=>{
+  for(const sh of M.sheets.filter(x=>x.kind==="developers")){const r=toProfiles(sh.aoa);for(const k in r.out)CP[k]=mergeP(CP[k],r.out[k]);out.push(r.n+" companies from \u201c"+sh.name+"\u201d"+(r.n?"":" (columns found: "+(sh.aoa[0]||[]).join(", ")+")"))}
+  for(const sh of M.sheets.filter(x=>x.kind==="leadership")){const r=toLeaders(sh.aoa);for(const k in r.map){CP[k]=CP[k]||{name:r.names[k]};CP[k].leaders=r.map[k]}out.push(r.n+" leaders from \u201c"+sh.name+"\u201d")}
+  if(M.sheets.some(x=>x.kind==="developers"||x.kind==="leadership"))await saveCP();
+  for(const sh of M.sheets.filter(x=>x.kind==="contacts")){const r=toRecs(sh.aoa);if(!r.recs.length){out.push("no new contacts in \u201c"+sh.name+"\u201d ("+r.skip.length+" skipped)");continue}await importRecs(r.recs,M.file+" \u2013 "+sh.name);out.push(r.recs.length+" contacts from \u201c"+sh.name+"\u201d ("+r.skip.length+" skipped)")}
+  if(Object.keys(CP).length){const cs=[...new Set(ALL.map(r=>ckey(r[4])).filter(Boolean))];out.push(cs.filter(k=>pkey(k)).length+" of "+cs.length+" contact companies matched a profile")}
+  S.cmsg="Imported: "+(out.join("; ")||"nothing selected")+".";M=null;render()})}
+function buildDesc(p,rows){
+ const L=[],num=x=>parseFloat(String(x||"").replace(/[^0-9.]/g,"")),r=num(p.res),c=num(p.com);
+ L.push(p.name+((p.res||p.com||p.std||p.site||p.est||p.age||p.profit||p.loc)?" is a real estate developer":" appears in your contact database")+(p.loc?" based in "+p.loc:"")+(p.est?", established in "+p.est:"")+".");
+ if(p.age)L.push("It has been operating for "+(/^\d+(\.\d+)?$/.test(String(p.age).trim())?p.age+" years":p.age)+".");
+ if(!isNaN(r)||!isNaN(c)){const mix=!isNaN(r)&&!isNaN(c)?p.res+" residential and "+p.com+" commercial":!isNaN(r)?p.res+" residential":p.com+" commercial";const kind=(!isNaN(r)&&r>=70)?"a mainly residential developer":(!isNaN(c)&&c>=70)?"a mainly commercial developer":"a balanced residential and commercial developer";L.push("Its work is "+mix+", which makes it "+kind+".")}
+ if(p.std)L.push("It follows these standards or certifications: "+p.std+".");
+ const fin=[p.profit&&"profit "+p.profit,p.arr&&"annual revenue "+p.arr].filter(Boolean);if(fin.length)L.push("Financials: "+fin.join(", ")+".");
+ const lead=(p.leaders&&p.leaders.length)?p.leaders.slice(0,4).map(x=>x.r?x.n+" ("+x.r+")":x.n).join(", "):p.ceo;if(lead)L.push("Leadership: "+lead+".");
+ if(p.hot)L.push("Active micro-markets include "+p.hot+".");
+ if(p.site)L.push("Website: "+p.site+".");
+ if(rows&&rows.length){const cx=rows.filter(isCXO).length,ci=[...new Set(rows.map(x=>x[5]).filter(Boolean))].slice(0,4).join(", ");L.push("Your database has "+rows.length+" contacts here"+(cx?", "+cx+" at CXO level":"")+(ci?", across "+ci:"")+".")}
+ return L.join("\n")}
+function bookCard(){return`<div class="card"><h2>Import a Google Sheet with several tabs</h2><p class="note">Download your Google Sheet as Excel (File \u2192 Download \u2192 Microsoft Excel .xlsx) and upload it here. Each tab is detected as Contacts, Developers (company details) or Leadership. You can change what each tab is before importing.</p><input type="file" id="mfile" accept=".xlsx,.xls,.ods,.csv,.tsv,.txt">${M?`<div class="scroll" style="margin-top:12px"><table><thead><tr><th>Tab</th><th>Rows</th><th>Use as</th></tr></thead><tbody>${M.sheets.map((x,i)=>`<tr><td>${esc(x.name)}</td><td>${x.n}</td><td><select data-sk="${i}">${[["contacts","Contacts"],["developers","Developers (company details)"],["leadership","Leadership"],["skip","Skip"]].map(([v,l])=>`<option value="${v}" ${x.kind===v?"selected":""}>${l}</option>`).join("")}</select></td></tr>`).join("")}</tbody></table></div><p><button class="btn pri" data-mgo="1">Import selected tabs</button> <button class="btn" data-mcancel="1">Cancel</button></p>`:""}<p class="note">${esc(S.cmsg||"")}</p><p class="note">${Object.keys(CP).length} company profiles saved.</p></div>`}
+function moveCard(){const st=[...new Set(ALL.map(r=>r[6]))].sort(),uc=ALL.filter(r=>r[6]==="Unknown").length;
+ return`<div class="card"><h2>Move contacts to another state</h2><p class="note">${uc?uc+" contacts currently have an Unknown state. ":""}Choose the state to move from and the state to move to. City names are tidied as well.</p><div class="form"><div><label>Move from</label><select id="mv_from">${st.map(x=>`<option ${x==="Unknown"?"selected":""}>${esc(x)}</option>`).join("")}</select></div><div><label>Move to</label><input type="text" id="mv_to" value="Maharashtra"></div><div><button class="btn pri" data-move="1">Move contacts</button></div></div></div>`}
+function companyView(){
+ const ck=ckey(S.co),key=pkey(S.co)||ck,p=CP[key],rows=ALL.filter(r=>ckey(r[4])===ck),cx=rows.filter(isCXO).length,st=[...new Set(rows.map(r=>r[6]))].join(", ");
+ const back=`<button class="btn sm" data-back="1">\u2190 Companies</button>`;
+ if(S.editcp){const q=p||{name:S.co};return`${back}<h2>${esc(q.name)}</h2><div class="card"><div class="form">${PF.map(([k,l])=>`<div><label>${l}</label><input type="text" id="c_${k}" value="${esc(q[k]||"")}"></div>`).join("")}</div><label style="margin-top:10px">Description (5 to 10 lines)</label><textarea id="c_desc" rows="7" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit">${esc(q.desc||"")}</textarea><p><button class="btn pri" data-cpsave="1">Save profile</button> <button class="btn" data-cpcancel="1">Cancel</button></p></div>`}
+ return`${back}<h2>${esc(p?.name||S.co)}</h2>
+ <div class="big"><div><b>${rows.length}</b><span>Contacts</span></div><div><b>${cx}</b><span>CXO level</span></div><div><b>${esc(p?.est||(p?.age?p.age+" yrs":"\u2014"))}</b><span>${p?.est?"Established":"Company age"}</span></div></div>
+ ${p?`<div class="card"><h2>Company snapshot</h2>${PF.filter(f=>f[0]!=="est").map(([k,l])=>`<div class="kv"><span>${l}</span><b>${esc(p[k]||"\u2014")}</b></div>`).join("")}<div class="kv"><span>Contacts in</span><b>${esc(st||"\u2014")}</b></div></div><div class="card"><h2>About</h2><p style="white-space:pre-line;margin:0">${esc(p.desc||buildDesc(p,rows))}</p>${p.desc?"":'<p class="note" style="margin-top:10px">Summary written automatically from your sheet data. Use Edit profile to replace it.</p>'}</div>${p.leaders&&p.leaders.length?`<div class="card"><h2>Leadership</h2>${p.leaders.map(x=>`<div class="kv"><span>${esc(x.n)}</span><b>${esc(x.r||"")}</b></div>`).join("")}</div>`:""}`:`<div class="card"><h2>About</h2><p style="white-space:pre-line;margin:0">${esc(buildDesc({name:S.co},rows))}</p><p class="note" style="margin-top:10px">No company sheet row matched this name, so this summary uses your contacts only. Import the Google Sheet (Developers tab) on the Import page, or add details by hand.</p></div>`}
+ <p><button class="btn pri" data-cpedit="1">${p?"Edit profile":"Add profile"}</button> <button class="btn" data-co="${esc(S.co)}">See contacts</button></p>`}
+let CR=[],LG=[];
+function pwOf(em){if(!isOwner)return"";const d=CR.find(c=>c.data().email===em);return d?` · password: <b>${esc(d.data().pw)}</b>`:""}
+function memberCard(){if(!isOwner)return"";const l=CR.slice().sort((a,b)=>b.data().at-a.data().at);return`<div class="card"><h2>Members you added <span class="note">(only you can see this)</span></h2>${l.map(x=>`<div class="kv"><span><b>${esc(x.data().email)}</b></span><span>Temporary password: <b>${esc(x.data().pw)}</b> · <span class="note">${fmt(x.data().at)}</span></span></div>`).join("")||'<span class="note">Nobody added yet. Fill in the form above and click the button.</span>'}</div>`}
+function crPw(id){if(!isOwner)return"";const d=CR.find(x=>x.id===id);return d?d.data().pw:"(chosen by the user)"}
+function loginCard(){if(!isOwner)return"";const l=LG.slice().sort((a,b)=>b.data().at-a.data().at).slice(0,30);return`<div class="card"><h2>Recent logins</h2>${l.map(x=>`<div class="kv"><span>✅ <b>${esc(x.data().email)}</b> logged in${pwOf(x.data().email)}</span><span class="note">${fmt(x.data().at)}</span></div>`).join("")||'<span class="note">No logins yet.</span>'}</div>`}
+function popOn(){try{return!localStorage.getItem("cd_t")}catch(e){return true}}
+function popHint(){return popOn()?`<span class="pop">👇 Click any state to see its contacts <button class="pc" data-popx="1" title="Dismiss">×</button></span>`:""}
+function dupBanner(){return DUP?`<div class="card" style="border-left:4px solid var(--warn)"><b>${DUP} duplicate emails found.</b> They are hidden from every count and table. <button class="btn sm del" data-dups="1" ${isOwner?"":'disabled title="Only the owner can delete"'}>Remove duplicates</button></div>`:""}
+function guideCard(){let g=0;try{g=localStorage.getItem("cd_g")}catch(e){}if(g)return"";return`<div class="card" style="border-left:4px solid var(--acc)"><b>Quick guide</b><p class="note" style="margin:6px 0">1. Click a state tile to see its contacts, companies and job roles. 2. Use the search box or filters to find people. 3. Export to a file, or open the list in Google Sheets.</p><button class="btn sm" data-gdone="1">Got it</button></div>`}
+async function cleanDups(){await guard(async()=>{for(const id of [...DL])await saveList(id);S.msg=`Removed ${DUP} duplicate contacts.`;DUP=0;DL=new Set();render()})}
+async function dlBlob(name,blob){try{const d=await claude.use("downloads");if(!d){S.msg="Downloads aren’t available in this view.";return render()}await d.save({filename:name,data:blob})}catch(e){if(e&&e.code!=="declined"){S.msg="Download failed: "+(e.message||e.code);render()}}}
+async function dlXlsx(rows,name){const ws=XLSX.utils.aoa_to_sheet([COLS,...rows.map(r=>r.slice(0,8))]);ws["!cols"]=[24,30,16,30,30,16,18,28].map(w=>({wch:w}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Contacts");await dlBlob(name||"contacts.xlsx",new Blob([XLSX.write(wb,{type:"array",bookType:"xlsx"})],{type:"application/octet-stream"}))}
+async function openSheets(rows){
+ const data=rows.slice().sort((a,b)=>(a[6]+a[5]+a[4]).localeCompare(b[6]+b[5]+b[4]));
+ const tsv=[COLS.join("\t"),...data.map(r=>r.slice(0,8).map(v=>String(v??"").replace(/[\t\r\n]+/g," ")).join("\t"))].join("\n");
+ const p=navigator.clipboard?navigator.clipboard.writeText(tsv):Promise.reject(new Error("no clipboard"));
+ window.open("https://sheets.new","_blank","noopener");
+ try{await p;S.msg=`Copied ${data.length} contacts. In the new Google Sheet, click cell A1 and press Ctrl+V (Cmd+V on Mac).`}
+ catch(e){S.msg="Couldn’t copy automatically, so an Excel file was downloaded. Upload it to Google Drive and open it with Google Sheets.";await dlXlsx(data)}
+ render()}
+let LT=0;function typing(){const a=document.activeElement;return!!(a&&(a.id==="nu_e"||a.id==="nu_p")&&Date.now()-LT<2000)}
+function render(){if(typing())return;
+ const r=$("root");
+ if(!me){r.innerHTML=authView();return}
+ const nav=[["home","🏠","Home"],["lists","🗂","Lists"],["import","⬆️","Import"],["export","⬇️","Export"],["team","👥","Team"],["personas","🎯","Personas"]];
+ const v=S.v,body=v==="home"?home():v==="state"?stateView():v==="contacts"?contactsView():v==="lists"?listsView():v==="import"?importView():v==="export"?exportView():v==="company"?companyView():v==="personas"?persView():teamView();
+ r.innerHTML=`<div class="app"><aside class="side"><div class="logo">Contacts <span>Dashboard</span></div>${nav.map(([k,i,l])=>`<button class="nb ${v===k||(k==="home"&&(v==="state"||v==="contacts"||v==="company"))?"on":""}" data-v="${k}"><span>${i}</span>${l}</button>`).join("")}<button class="nb" data-refresh="1"><span>⟳</span>${S.busy?"Refreshing…":"Refresh"}</button><div class="sp"></div><div style="color:#7f8ba3;font-size:11px;padding:4px 12px">Version 6</div><button class="nb" data-out="1"><span>⏻</span>Sign out</button></aside>
+ <main class="main"><div class="top"><h1>${TITLES[v]==="State"?esc(S.state):TITLES[v]}</h1><small>${S.last?"Updated "+S.last.toLocaleTimeString()+" · ":""}${esc(me)}${isOwner?" · owner":" · admin"}</small><button class="btn" data-refresh="1">${S.busy?"Refreshing…":"⟳ Refresh"}</button></div><p class="note">${HINTS[v]||""}</p>${S.v!=="lists"&&S.v!=="import"&&S.msg?`<p class="note">${esc(S.msg)}</p>`:""}${body}</main></div>`}
+
+function toCSV(rows){const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;return[COLS,...rows.map(r=>r.slice(0,8))].map(r=>r.map(q).join(",")).join("\r\n")}
+async function dl(name,csv){try{const d=await claude.use("downloads");if(!d){S.msg="Downloads aren’t available in this view.";return render()}await d.save({filename:name,data:new Blob([csv],{type:"text/csv"})})}catch(e){if(e&&e.code!=="declined"){S.msg="Download failed: "+(e.message||e.code);render()}}}
+
+document.addEventListener("click",e=>{
+ const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+ if(d.forgot)forgot();
+ else if(d.mode){S.mode=d.mode;S.aerr="";render()}
+ else if(d.auth)signIn();
+ else if(d.out)signOut();
+ else if(d.refresh)refresh();
+ else if(d.v){S.v=d.v;S.state="";S.edit=null;S.msg="";render()}
+ else if(d.state){try{localStorage.setItem("cd_t","1")}catch(x){}S.state=d.state;S.sv="ov";S.cq="";S.v="state";S.msg="";render()}
+ else if(d.see){S.f={q:"",city:"",cat:"",company:"",list:"",page:0};S.v="contacts";render()}
+ else if(d.back){S.v=S.state?"state":"home";S.edit=null;render()}
+ else if(d.exstate){S.ex={state:S.state,city:"",cat:"",list:"",email:false};S.v="export";render()}
+ else if(d.pg){const n=Math.ceil(ALL.filter(matches).length/50)-1;S.f.page=Math.max(0,Math.min(n,S.f.page+ +d.pg));render()}
+ else if(d.edit){S.edit=d.edit;render()}
+ else if(d.cancel){S.edit=null;render()}
+ else if(d.save){const r=ALL.find(x=>x[8]===S.edit);if(r){for(let i=0;i<8;i++)r[i]=$("e"+i).value.trim();r[1]=r[1].toLowerCase();r[9]=1;const id=r[10];S.edit=null;render();guard(()=>saveList(id))}}
+ else if(d.del&&isOwner){if(t.dataset.sure){const r=ALL.find(x=>x[8]===d.del);if(r){const id=r[10];ALL=ALL.filter(x=>x!==r);render();guard(()=>saveList(id))}}else{t.dataset.sure=1;t.textContent="Confirm?"}}
+ else if(d.dl){if(t.dataset.sure)deleteList(d.dl);else{t.dataset.sure=1;t.textContent="Click again to delete"}}
+ else if(d.popx){try{localStorage.setItem("cd_t","1")}catch(x){}render()}
+ else if(d.gs)openSheets(ALL);
+ else if(d.gsx)openSheets(xf());
+ else if(d.xlsx)dlXlsx(xf(),"contacts.xlsx");
+ else if(d.dups&&isOwner)cleanDups();
+ else if(d.gdone){try{localStorage.setItem("cd_g","1")}catch(x){}render()}
+ else if(d.move){const from=$("mv_from").value,to=tc($("mv_to").value.trim());if(!to)return;const rows=ALL.filter(r=>r[6]===from);if(!rows.length){S.msg="No contacts found in "+from+".";return render()}const ids=new Set();rows.forEach(r=>{r[6]=to;r[5]=geo(r[5],to)[0];ids.add(r[10])});S.msg="Moved "+rows.length+" contacts from "+from+" to "+to+".";render();guard(async()=>{for(const id of ids)await saveList(id)})}
+ else if(d.unk){S.state="Unknown";S.f={q:"",city:"",cat:"",company:"",list:"",page:0};S.sel=new Set();S.v="contacts";render()}
+ else if(d.selall){ALL.filter(matches).forEach(r=>S.sel.add(r[8]));render()}
+ else if(d.selnone){S.sel=new Set();render()}
+ else if(d.bmove){const to=tc($("bm_to").value.trim());if(!to||!S.sel.size){S.msg="Tick some contacts and enter a state first.";return render()}const rows=ALL.filter(r=>S.sel.has(r[8])),ids=new Set();rows.forEach(r=>{r[6]=to;r[5]=geo(r[5],to)[0];ids.add(r[10])});S.msg="Moved "+rows.length+" contacts to "+to+".";S.sel=new Set();if(S.state&&!ALL.some(r=>r[6]===S.state))S.state="";render();guard(async()=>{for(const id of ids)await saveList(id)})}
+ else if(d.mgo)importBook();
+ else if(d.mcancel){M=null;render()}
+ else if(d.cp!==undefined){S.co=d.cp;S.v="company";S.editcp=false;render()}
+ else if(d.cpedit){S.editcp=true;render()}
+ else if(d.cpcancel){S.editcp=false;render()}
+ else if(d.cpsave){const key=pkey(S.co)||ckey(S.co),old=CP[key]||{};const o={name:old.name||S.co,leaders:old.leaders||[]};PF.forEach(([k])=>o[k]=$("c_"+k).value.trim());o.desc=$("c_desc").value.trim();CP[key]=o;S.editcp=false;render();guard(saveCP)}
+ else if(d.sv){S.sv=d.sv;render()}
+ else if(d.co!==undefined){S.f={q:"",city:"",cat:"",company:d.co.startsWith("(")?"":d.co,list:"",page:0};S.v="contacts";render()}
+ else if(d.padd){PERS.push({name:"New persona",titles:[]});render()}
+ else if(d.prm){PERS.splice(+d.prm,1);render()}
+ else if(d.preset){PERS=JSON.parse(JSON.stringify(PERSONAS_DEFAULT));render()}
+ else if(d.adduser&&isOwner){try{document.activeElement.blur()}catch(x){}LT=0;guard(async()=>{
+ const e=$("nu_e").value.trim().toLowerCase(),p=$("nu_p").value;
+ if(!/^\S+@\S+\.\S+$/.test(e)||p.length<6){S.msg="Enter a valid email and a password of 6 or more characters.";return render()}
+ const sec=firebase.apps.find(a=>a.name==="sec")||firebase.initializeApp(FB_CONFIG,"sec");
+ let existed=false;
+ try{await sec.auth().createUserWithEmailAndPassword(e,p)}catch(x){if(x.code==="auth/email-already-in-use")existed=true;else throw x}
+ try{await sec.auth().signOut()}catch(x){}
+ await db.collection("users").doc(e).set({email:e,at:Date.now()});
+ if(!existed)await db.collection("admin").doc(e).set({email:e,pw:p,at:Date.now()});
+ US=US.filter(u=>u.id!==e).concat([{id:e,data:()=>({email:e,at:Date.now()})}]);
+ if(!existed)CR=CR.filter(u=>u.id!==e).concat([{id:e,data:()=>({email:e,pw:p,at:Date.now()})}]);
+ S.nu={e:"",p:""};S.msg=existed?`${e} already had a login, so access was restored. Their password was not changed. They can use Forgot password on the sign-in page.`:`Saved ${e}. Their temporary password is shown in the table below.`;render()})}
+ else if(d.psave){guard(async()=>{PERS=PERS.map(p=>({name:p.name.trim()||"Untitled",titles:p.titles.map(x=>x.trim()).filter(Boolean)}));compilePers();await db.doc("settings/personas").set({list:PERS});S.msg="Personas saved. Contacts re-grouped.";rebuild()})}
+ else if(d.confirm)confirmImport();
+ else if(d.cancelimp){P=null;render()}
+ else if(d.skipcsv)dl("skipped-rows.csv",[["Name","Email","Company","Reason"],...P.skip].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\r\n"));
+ else if(d.rm&&isOwner){guard(async()=>{await db.collection("users").doc(d.rm).delete();try{await db.collection("admin").doc(d.rm).delete()}catch(x){}US=US.filter(u=>u.id!==d.rm);render()})}
+ else if(d.export){const x=S.ex;dl(["contacts",x.state,x.city,x.cat].filter(Boolean).join("-").toLowerCase().replace(/\W+/g,"-")+".csv",toCSV(xf()))}
+});
+document.addEventListener("input",e=>{const dd=e.target.dataset;if(e.target.id==="nu_e"||e.target.id==="nu_p"){LT=Date.now();S.nu=S.nu||{};S.nu[e.target.id==="nu_e"?"e":"p"]=e.target.value;return}
+ if(dd.pn!==undefined){PERS[+dd.pn].name=e.target.value;return}
+ if(dd.pt!==undefined){PERS[+dd.pt].titles=e.target.value.split("\n");return}
+ if(dd.cq!==undefined){S.cq=e.target.value;$("cb").innerHTML=compRows(compList().list);return}
+ const k=e.target.dataset.q;if(k){S.f[k]=e.target.value;S.f.page=0;const t=tbody();$("tb").innerHTML=t.html;$("cnt").textContent=t.count}});
+document.addEventListener("change",async e=>{const t=e.target,d=t.dataset;
+ if(t.id==="mfile"&&t.files[0]){const f=t.files[0];try{const sh=(await readBook(f)).map(x=>{const aoa=x.aoa.filter(r=>r.some(c=>String(c).trim()!==""));return{name:x.name,aoa,n:Math.max(aoa.length-1,0),kind:sheetKind(x.name,aoa)}});M={file:f.name.replace(/\.\w+$/,""),sheets:sh};S.cmsg=""}catch(er){M=null;S.cmsg=er.message}render()}
+ else if(d.sk!==undefined){M.sheets[+d.sk].kind=t.value}
+ else if(d.sel!==undefined){t.checked?S.sel.add(d.sel):S.sel.delete(d.sel);const c=$("selc");if(c)c.textContent=S.sel.size}
+ else if(t.id==="file"&&t.files[0]){const f=t.files[0];try{const a=await readFile(f);P={...toRecs(a),name:f.name.replace(/\.\w+$/,"")};S.msg=""}catch(er){S.msg=er.message;P=null}render()}
+ else if(d.f){S.f[d.f]=t.value;S.f.page=0;render()}
+ else if(d.x){S.ex[d.x]=d.x==="email"?t.checked:t.value;if(d.x==="state")S.ex.city="";render()}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="gs"){S.f={q:e.target.value,city:"",cat:"",company:"",list:"",page:0};S.state="";S.v="contacts";render();return}if(e.key==="Enter"&&(e.target.id==="pw"||e.target.id==="em"||e.target.id==="pc"))signIn()});
+
+(async()=>{
+ render();
+ setTimeout(()=>{if(!ready&&me){ready=true;render()}},10000);
+ if(!window.FB_CONFIG||String(FB_CONFIG.apiKey).startsWith("PASTE")){$("root").innerHTML='<div class="auth"><div class="card"><h2>Setup needed</h2><p>Open index.html and paste your Firebase settings into FB_CONFIG at the top of the file.</p></div></div>';return}
+ firebase.initializeApp(FB_CONFIG);fbAuth=firebase.auth();db=firebase.firestore();
+ fbAuth.onAuthStateChanged(u=>{
+  me=u?u.email:null;isOwner=!!u&&u.email.toLowerCase()===OWNER_EMAIL;
+  if(!u){UNSUBS.forEach(f=>f());UNSUBS=[];CS=[];LS=[];US=[];CR=[];LG=[];ALL=[];LIST={};S.v="home";S.state="";ready=true;render();return}
+  ready=false;S.msg="";subscribe();render()});
+})();
+</script></body></html>
