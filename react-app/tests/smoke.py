@@ -158,6 +158,23 @@ async def main():
             await pg.wait_for_timeout(500)
             check("workbook imported", "companies from" in await pg.inner_text("main") and "leaders from" in await pg.inner_text("main"), await pg.inner_text("main"))
 
+            await pg.click('aside button[data-v="signals"]')
+            await pg.wait_for_selector("[data-sig]")
+            check("signals feed lists stories", await pg.locator("[data-sig]").count() == 2)
+            await pg.click('button:has-text("Karnataka")')
+            await pg.wait_for_timeout(600)
+            check("signals state filter", await pg.locator("[data-sig]").count() == 1, await pg.evaluate("window.__sigq"))
+            check("failed source is reported", "did not answer" in await pg.inner_text("main"))
+            await pg.click('[data-sig] button[title="Save for later"]')
+            await pg.wait_for_timeout(300)
+            check("save a story", "Saved" in await pg.locator("[data-sig]").first.inner_text())
+            await pg.click("button[data-fetch]")
+            await pg.wait_for_timeout(600)
+            check("fetch latest reports result", "new" in await pg.inner_text("[role=status]"), await pg.inner_text("[role=status]"))
+            await pg.click('[data-sig] button:has-text("Bengaluru Builders 1")')
+            await pg.wait_for_timeout(600)
+            check("story company opens profile with News card", "Latest stories that mention this developer" in await pg.inner_text("main") and await pg.locator("[data-sig]").count() >= 1)
+
             for v in ["contacts", "lists", "import", "export", "team", "personas"]:
                 await pg.click(f'aside button[data-v="{v}"]')
             check("old screens open", True)

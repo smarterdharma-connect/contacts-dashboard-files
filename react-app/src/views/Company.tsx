@@ -7,6 +7,7 @@ import {
 import { ckey, pkey, mkKey, coKind, KIND_LABEL, PF, PERSONAL, fdt, ftm, num, toCSV, download, slug, type Row } from "../lib/model";
 import { buildDesc } from "../lib/profiles";
 import { DRIVE_ROOT_LABEL } from "../lib/api";
+import { CompanyNews } from "./Signals";
 import { Btn, IBtn, Card, CardHead, Note, Tag, Table, Empty, Drawer, Icon, IC, cx } from "../ui";
 
 const status = (r: Row): ReactNode =>
@@ -197,6 +198,7 @@ export function Company() {
               {!rows.length && <Empty cols={3}>No contacts yet.</Empty>}
             </Table>
           </Card>
+          <CompanyNews name={name} />
           <Card dis><h2 className="mt-0 text-base font-semibold">Linked firms</h2><Note>No linked architects or consultants yet.</Note></Card>
           <Card>
             <h2 className="mt-0 text-base font-semibold">Activity</h2>

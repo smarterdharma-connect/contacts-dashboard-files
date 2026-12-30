@@ -5,15 +5,17 @@ import { Auth } from "./components/Auth";
 import { Search } from "./components/Search";
 import { Overview } from "./views/Overview";
 import { Company } from "./views/Company";
+import { SignalsView } from "./views/Signals";
 import { ContactsView, ListsView, ImportView, ExportView, TeamView, PersonasView } from "./views/Admin";
 import { CampaignModal, AddContactModal } from "./views/Modals";
 import { Icon, IC, cx } from "./ui";
 import type { Screen } from "./store";
 
 const TITLES: Record<Screen, string> = {
-  home: "Overview", lists: "Lists", import: "Import", export: "Export", team: "Team", personas: "Personas", contacts: "Contacts", company: "Company profile",
+  home: "Overview", lists: "Lists", import: "Import", export: "Export", team: "Team", personas: "Personas", signals: "Signals", contacts: "Contacts", company: "Company profile",
 };
 const HINTS: Partial<Record<Screen, string>> = {
+  signals: "Real estate news for Karnataka and Maharashtra from ET Realty and Google News, matched to your developers.",
   contacts: "Search, filter and open any contact.",
   lists: "Every import is saved as a list. Delete an old list before importing its replacement.",
   import: "Upload a CSV or Excel file. You see a preview before anything is saved.",
@@ -36,9 +38,9 @@ export default function App() {
   useEffect(() => { boot(); }, []);
   if (!me) return ready ? <Auth /> : null;
   const dev = v === "home" || v === "company";
-  const body = v === "home" ? <Overview /> : v === "company" ? <Company /> : v === "contacts" ? <ContactsView /> : v === "lists" ? <ListsView />
+  const body = v === "signals" ? <SignalsView /> : v === "home" ? <Overview /> : v === "company" ? <Company /> : v === "contacts" ? <ContactsView /> : v === "lists" ? <ListsView />
     : v === "import" ? <ImportView /> : v === "export" ? <ExportView /> : v === "personas" ? <PersonasView /> : <TeamView />;
-  const crumb = v === "company"
+  const crumb = v === "signals" ? <b>Signals</b> : v === "company"
     ? <><button onClick={() => useApp.setState({ v: "home" })}>Database</button> › <button onClick={() => useApp.setState({ v: "home" })}>Developers</button> › <b>{s.co}</b></>
     : dev ? <><button onClick={() => useApp.setState({ v: "home" })}>Database</button> › <b>Developers</b></>
     : <><button onClick={() => useApp.setState({ v: "home" })}>Database</button> › <b>{TITLES[v]}</b></>;
@@ -49,8 +51,8 @@ export default function App() {
           <i className="flex size-8 items-center justify-center rounded-lg bg-acc text-[13px] font-bold text-white not-italic">MH</i>Marketing Hub</div>
         <Nav label="Home" icon={IC.home} />
         <Sec>Modules</Sec>
-        <Nav label="Signals" icon={IC.signals} />
-        <button data-v="home" onClick={() => useApp.setState({ v: "home" })} className="flex min-h-[42px] w-full cursor-pointer items-center gap-2.5 rounded-lg border-0 bg-acc2 px-3 py-2.5 text-left text-sm font-semibold text-accink"><Icon d={IC.db} />Database</button>
+        <Nav k="signals" label="Signals" icon={IC.signals} on={v === "signals"} />
+        <button data-v="home" onClick={() => useApp.setState({ v: "home" })} className={cx("flex min-h-[42px] w-full cursor-pointer items-center gap-2.5 rounded-lg border-0 px-3 py-2.5 text-left text-sm", v === "signals" ? "bg-transparent text-slate-700 hover:bg-soft" : "bg-acc2 font-semibold text-accink")}><Icon d={IC.db} />Database</button>
         <Nav label="Marketing repo" icon={IC.folder} /><Nav label="Knowledge" icon={IC.book} />
         <Sec>Databases</Sec>
         <Nav k="home" label="Developers" on={dev} />

@@ -22,6 +22,11 @@ window.fetch=async(u,o={})=>{
   if(p[0]==="session")return J({token:"t",email:"chiragrajbr@gmail.com",owner:true});
   if(p[0]==="me")return J({email:"chiragrajbr@gmail.com",owner:true,drive:true});
   if(p[0]==="stamp")return J(stamp());
+  if(p[0]==="signals"){window.__sig=window.__sig||[];
+    const S=[["MahaRERA tightens rules for Mumbai developers","MH",["policy"],[]],["Prestige plans Whitefield launch","KA",["launch"],["bengaluru builders 1"]]].map((x,i)=>({id:"s"+i,title:x[0],url:"https://example.com/"+i,source:"ET Realty",feed:"",at:new Date(Date.now()-i*36e5).toISOString(),snippet:"Snippet "+i,states:[x[1]],topics:x[2],companies:x[3],names:x[3].length?["Bengaluru Builders 1"]:[],saved:!!window.__sv?.[i]}));
+    if(m==="GET"&&!p[1]){const u2=new URL(u,location.href).searchParams;window.__sigq=u2.toString();let r=S;if(u2.get("state"))r=r.filter(x=>x.states.includes(u2.get("state")));if(u2.get("company"))r=r.filter(x=>x.companies.includes(u2.get("company")));return J({items:r,next:null,status:{at:Date.now()-6e4,added:2,seen:2,tracked:5,sources:[{label:"Google News: x",ok:false,n:0,err:"HTTP 503"}]}})}
+    if(m==="PUT"){window.__sv=window.__sv||{};window.__sv[p[1].slice(1)]=body.saved;return J({ok:true})}
+    return J({ok:true,added:1,sources:[]})}
   if(p[0]==="col"){const c=p[1],id=p[2];docs[c]=docs[c]||{};
     if(m==="GET"&&!id){const after=new URL(u,location.href).searchParams.get("after")||"";const ids=Object.keys(docs[c]).sort().filter(k=>k>after);const lim=c==="contacts"?30:200;const part=ids.slice(0,lim);return J({docs:part.map(k=>({id:k,data:docs[c][k]})),next:ids.length>lim?part[part.length-1]:null})}
     if(m==="GET")return J(docs[c][id]?{exists:true,data:docs[c][id]}:{exists:false});

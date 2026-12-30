@@ -9,7 +9,7 @@ import {
   uid, tc, toRecs, readFile, toCSV, download, ovRows, ovCompanies, type View,
 } from "./lib/model";
 
-export type Screen = "home" | "company" | "contacts" | "lists" | "import" | "export" | "team" | "personas";
+export type Screen = "home" | "company" | "contacts" | "lists" | "import" | "export" | "team" | "personas" | "signals";
 
 export type AppState = {
   me: string | null; isOwner: boolean; ready: boolean; aerr: string; msg: string; busy: boolean;

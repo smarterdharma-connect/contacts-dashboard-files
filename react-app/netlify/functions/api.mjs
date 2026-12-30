@@ -2,6 +2,7 @@
 // One Netlify function, served at /api/*.
 import { neon } from "@neondatabase/serverless";
 import crypto from "node:crypto";
+import { listSignals, refreshSignals, ensureSignals } from "../lib/signals.mjs";
 
 export const config = { path: "/api/*" };
 
@@ -265,6 +266,22 @@ export default async (req) => {
       }
       if (method === "DELETE") {
         await sql.query("delete from docs where col=$1 and id=$2", [col, id]);
+        return json({ ok: true });
+      }
+    }
+
+    if (parts[0] === "signals") {
+      if (method === "GET" && !parts[1]) {
+        const o = Object.fromEntries(url.searchParams);
+        const r = await listSignals(sql, o);
+        const m = await sql.query("select data from docs where col='signals_meta' and id='status'");
+        return json({ ...r, status: m[0]?.data || null });
+      }
+      if (parts[1] === "refresh" && method === "POST") return json(await refreshSignals(sql));
+      if (parts[1] && method === "PUT") {
+        await ensureSignals(sql);
+        const { saved } = await req.json();
+        await sql.query("update signals set saved=$2 where id=$1", [parts[1], !!saved]);
         return json({ ok: true });
       }
     }
