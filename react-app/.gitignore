@@ -1,4 +1,4 @@
 .env
-node_modules
-firestore-export.json
 dist
+firestore-export.json
+node_modules

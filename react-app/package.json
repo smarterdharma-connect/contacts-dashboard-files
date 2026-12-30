@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "netlify dev",
     "build": "tsc --noEmit && vite build",
+    "demo": "vite --mode demo --host 127.0.0.1 --open",
     "typecheck": "tsc --noEmit",
     "migrate:export": "node tools/migrate.mjs export",
     "migrate:import": "node tools/migrate.mjs import",

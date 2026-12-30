@@ -27,6 +27,7 @@ export function Auth() {
       <p className="text-xs text-mut">Sign in with your Google account. The owner needs to have added your email first.</p>
       <div id="gbtn" ref={box} className="min-h-11" />
       <p className="mb-0 text-warn">{aerr}</p>
+      {import.meta.env.VITE_DEMO && <p className="mb-0 text-xs text-mut">Demo mode: sample data, nothing is saved, no accounts needed.</p>}
     </Shell>
   );
 }

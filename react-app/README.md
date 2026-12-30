@@ -11,6 +11,13 @@ Built with **React 19, Vite, TypeScript and Tailwind CSS v4**. Same design and s
 
 The browser never touches the database or Drive directly. It calls `/api/*`; the function checks the Google sign-in, then reads or writes Neon and Drive.
 
+## Try it first (no accounts needed)
+```
+npm install
+npm run demo      # opens http://127.0.0.1:5173 with sample data; nothing is saved
+```
+Click the demo Google button to sign in as the owner. Reloading resets the data. Use this to look around before setting up Neon and Google.
+
 ## One-time setup
 
 ### 1. Neon
